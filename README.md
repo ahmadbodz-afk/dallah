@@ -19,7 +19,7 @@ or run offline.
 From source (PyPI release planned):
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/ahmadbodz-afk/dallah.git
 cd dallah
 pip install .
 ```

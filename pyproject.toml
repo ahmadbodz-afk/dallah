@@ -18,6 +18,11 @@ classifiers = [
     "Topic :: Utilities",
 ]
 
+[project.urls]
+Homepage = "https://github.com/ahmadbodz-afk/dallah"
+Repository = "https://github.com/ahmadbodz-afk/dallah"
+Issues = "https://github.com/ahmadbodz-afk/dallah/issues"
+
 [project.scripts]
 dallah = "dallah.cli:main"
 
