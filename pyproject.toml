@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dallah"
+version = "0.1.0"
+description = "Dependency-free coffee brewing calculations: ratios, pour schedules, extraction yield, and Saudi qahwa scaling."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed" }]
+keywords = ["coffee", "brewing", "v60", "espresso", "qahwa", "calculator"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Utilities",
+]
+
+[project.scripts]
+dallah = "dallah.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
