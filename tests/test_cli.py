@@ -60,6 +60,36 @@ class CliTests(unittest.TestCase):
                            "--file", log_file])
             self.assertEqual(code, 2)
 
+    def test_recipe_save_list_scale_delete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recipes_file = str(Path(tmp) / "recipes.json")
+            code, output = run(["recipe", "save", "--name", "my-v60", "--method", "v60",
+                                "--dose", "20", "--water", "320", "--temp", "93",
+                                "--grind", "medium", "--file", recipes_file])
+            self.assertEqual(code, 0)
+            self.assertIn("my-v60", output)
+            self.assertIn("1:16", output)
+            code, output = run(["recipe", "list", "--file", recipes_file])
+            self.assertEqual(code, 0)
+            self.assertIn("my-v60", output)
+            code, output = run(["recipe", "scale", "my-v60", "--water", "500",
+                                "--file", recipes_file, "--json"])
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(output)["dose_g"], 31.25)
+            code, output = run(["recipe", "delete", "my-v60", "--file", recipes_file])
+            self.assertEqual(code, 0)
+            self.assertIn("Deleted: my-v60", output)
+
+    def test_recipe_duplicate_and_missing_return_2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recipes_file = str(Path(tmp) / "recipes.json")
+            args = ["recipe", "save", "--name", "my-v60", "--method", "v60",
+                    "--dose", "20", "--water", "320", "--file", recipes_file]
+            self.assertEqual(run(args)[0], 0)
+            self.assertEqual(run(args)[0], 2)
+            code, _ = run(["recipe", "show", "nope", "--file", recipes_file])
+            self.assertEqual(code, 2)
+
     def test_invalid_input_returns_2(self):
         code, _ = run(["espresso", "--dose", "0"])
         self.assertEqual(code, 2)

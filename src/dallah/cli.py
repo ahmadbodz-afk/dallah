@@ -18,6 +18,14 @@ from .core import (
     turkish_coffee,
 )
 from .log import BrewLogEntry, add_entry, export_csv, list_entries, stats
+from .recipes import (
+    SavedRecipe,
+    delete_recipe,
+    get_recipe,
+    list_recipes,
+    save_recipe,
+)
+from .recipes import scale_recipe as scale_saved_recipe
 
 
 def _emit(payload: dict, as_json: bool, lines: list[str]) -> None:
@@ -94,6 +102,39 @@ def build_parser() -> argparse.ArgumentParser:
     log_export = log_sub.add_parser("export", parents=[common], help="Export the log as CSV")
     log_export.add_argument("--csv", required=True, help="Where to write the CSV file")
 
+    recipe = sub.add_parser("recipe", help="Save and scale your own recipes")
+    recipe_sub = recipe.add_subparsers(dest="recipe_command", required=True)
+    recipe_common = argparse.ArgumentParser(add_help=False)
+    recipe_common.add_argument("--file", help="Recipes file (default ~/.dallah/recipes.json)")
+    recipe_common.add_argument("--json", action="store_true")
+
+    recipe_save = recipe_sub.add_parser("save", parents=[recipe_common], help="Save a recipe")
+    recipe_save.add_argument("--name", required=True, help="e.g. my-v60")
+    recipe_save.add_argument("--method", required=True, help="e.g. v60, espresso, qahwa")
+    recipe_save.add_argument("--dose", type=float, required=True, help="Coffee dose in grams")
+    recipe_save.add_argument("--water", type=float, required=True, help="Water in millilitres")
+    recipe_save.add_argument("--temp", type=float, help="Water temperature in Celsius")
+    recipe_save.add_argument("--grind", default="", help="Grind description, free text")
+    recipe_save.add_argument("--notes", default="")
+    recipe_save.add_argument("--overwrite", action="store_true",
+                             help="Replace an existing recipe with the same name")
+
+    recipe_sub.add_parser("list", parents=[recipe_common], help="Show saved recipes")
+
+    recipe_show = recipe_sub.add_parser("show", parents=[recipe_common], help="Show one recipe")
+    recipe_show.add_argument("name")
+
+    recipe_scale = recipe_sub.add_parser("scale", parents=[recipe_common],
+                                         help="Scale a saved recipe")
+    recipe_scale.add_argument("name")
+    scale_group = recipe_scale.add_mutually_exclusive_group(required=True)
+    scale_group.add_argument("--water", type=float, help="Target water in millilitres")
+    scale_group.add_argument("--dose", type=float, help="Target dose in grams")
+
+    recipe_delete = recipe_sub.add_parser("delete", parents=[recipe_common],
+                                          help="Delete a saved recipe")
+    recipe_delete.add_argument("name")
+
     return parser
 
 
@@ -109,6 +150,21 @@ def _entry_line(entry: BrewLogEntry) -> str:
         parts.append(f"rating {entry.rating:g}/5")
     if entry.notes:
         parts.append(entry.notes)
+    return "  ".join(parts)
+
+
+def _recipe_line(recipe: SavedRecipe) -> str:
+    parts = [
+        recipe.name,
+        recipe.method,
+        f"{recipe.dose_g:g} g / {recipe.water_ml:g} ml (1:{recipe.ratio:g})",
+    ]
+    if recipe.water_temp_c is not None:
+        parts.append(f"{recipe.water_temp_c:g} C")
+    if recipe.grind:
+        parts.append(f"grind: {recipe.grind}")
+    if recipe.notes:
+        parts.append(recipe.notes)
     return "  ".join(parts)
 
 
@@ -186,6 +242,30 @@ def main(argv: list[str] | None = None) -> int:
                 rows = export_csv(args.csv, path=args.file)
                 _emit({"exported": rows, "csv": args.csv}, args.json,
                       [f"Exported {rows} brew(s) to {args.csv}"])
+        elif args.command == "recipe":
+            if args.recipe_command == "save":
+                recipe = save_recipe(args.name, args.method, dose_g=args.dose,
+                                     water_ml=args.water, water_temp_c=args.temp,
+                                     grind=args.grind, notes=args.notes,
+                                     overwrite=args.overwrite, path=args.file)
+                _emit(recipe.to_dict(), args.json, [f"Saved: {_recipe_line(recipe)}"])
+            elif args.recipe_command == "list":
+                recipes = list_recipes(path=args.file)
+                lines = [_recipe_line(recipe) for recipe in recipes] or ["No recipes saved yet."]
+                _emit({"recipes": [recipe.to_dict() for recipe in recipes]}, args.json, lines)
+            elif args.recipe_command == "show":
+                recipe = get_recipe(args.name, path=args.file)
+                _emit(recipe.to_dict(), args.json, [_recipe_line(recipe)])
+            elif args.recipe_command == "scale":
+                scaled = scale_saved_recipe(args.name, target_water_ml=args.water,
+                                            target_dose_g=args.dose, path=args.file)
+                line = (f"{scaled['name']} ({scaled['method']}): "
+                        f"{scaled['dose_g']:g} g / {scaled['water_ml']:g} ml "
+                        f"(1:{scaled['ratio']:g})")
+                _emit(scaled, args.json, [line])
+            elif args.recipe_command == "delete":
+                recipe = delete_recipe(args.name, path=args.file)
+                _emit(recipe.to_dict(), args.json, [f"Deleted: {recipe.name}"])
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

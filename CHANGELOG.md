@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-30
+
+- Saved recipes: `dallah recipe save/list/show/scale/delete`, stored as
+  JSON in `~/.dallah/recipes.json` (overridable with `--file`), with
+  computed ratio, optional temperature/grind/notes, overwrite guard,
+  and scaling to a target water amount or dose.
+- Library API: `save_recipe`, `get_recipe`, `list_recipes`,
+  `delete_recipe`, `scale_saved_recipe`, and `SavedRecipe`.
+
 ## 0.3.0 — 2026-12-30
 
 - Brew log: `dallah log add/list/stats/export`, stored as JSON Lines in

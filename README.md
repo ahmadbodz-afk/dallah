@@ -65,6 +65,24 @@ dallah log export --csv brews.csv
 
 The ratio is computed from dose and water; rating is 1-5 and optional.
 
+## Saved recipes
+
+Keep your house recipes by name and scale them to any batch size.
+Recipes are stored as JSON in `~/.dallah/recipes.json` (override with
+`--file`), so the file is easy to read, back up, or share with a cafe.
+
+```bash
+dallah recipe save --name my-v60 --method v60 --dose 20 --water 320 --temp 93 --grind medium
+dallah recipe list
+dallah recipe show my-v60
+dallah recipe scale my-v60 --water 500   # 31.25 g / 500 ml (1:16)
+dallah recipe scale my-v60 --dose 30     # 30 g / 480 ml (1:16)
+dallah recipe delete my-v60
+```
+
+Saving over an existing name needs `--overwrite`; scaling keeps the
+recipe's ratio and takes exactly one of `--water` or `--dose`.
+
 ## Python
 
 ```python
@@ -90,7 +108,7 @@ starting points, not rules — adjust to taste and override any ratio.
 
 ## Roadmap
 
-- Recipe files so cafes can share house recipes
+- Import/export for sharing recipe files between cafes
 
 ## Contributing
 
