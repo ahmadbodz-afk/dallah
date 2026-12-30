@@ -8,3 +8,4 @@
 - Bloom + pour schedules with cumulative scale targets.
 - Saudi qahwa scaling by guest count.
 - CLI with `--json` output on every command.
+- Bilingual (English/Arabic) web calculator in `docs/`, same formulas.

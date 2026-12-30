@@ -5,7 +5,7 @@ command line: filter ratios, pour schedules, espresso yield, extraction
 yield from a refractometer reading, and scaling Saudi qahwa (Arabic
 coffee with cardamom) by guest count.
 
-[العربية](README.ar.md)
+[العربية](README.ar.md) · [Web calculator](https://ahmadbodz-afk.github.io/dallah/)
 
 ## Why
 
@@ -66,7 +66,6 @@ starting points, not rules — adjust to taste and override any ratio.
 - Matcha and Turkish coffee scaling
 - Brew log export (CSV/JSON) for dialling in a bag of beans
 - Recipe files so cafes can share house recipes
-- A tiny static web calculator built on the same formulas
 
 ## Contributing
 

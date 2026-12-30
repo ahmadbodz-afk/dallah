@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dallah — Coffee Brewing Calculator | دلّة — حاسبة تحضير القهوة</title>
+<meta name="description" content="Free coffee brewing calculator: V60 and filter ratios, pour schedules, espresso yield, extraction yield, and Saudi qahwa scaling by guest count. حاسبة قهوة مجانية: نسب التقطير والقهوة السعودية بالهيل.">
+<style>
+  :root{
+    --bg:#f7f1e7; --card:#fffdf8; --ink:#211a14; --muted:#7a6a5c;
+    --accent:#9a5b2e; --accent-dark:#7c4622; --line:#e7dac8;
+    --good:#4c7a3f; --warn:#b07d2b; --radius:18px;
+    --shadow:0 10px 30px rgba(80,55,30,.10);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55;
+  }
+  header{
+    background:linear-gradient(150deg,#241a12,#3d2a1a 60%,#5a3d24);
+    color:#f7f1e7; padding:2.6rem 1.25rem 2.2rem; text-align:center;
+  }
+  header h1{
+    margin:0; font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(2.2rem,6vw,3.4rem); letter-spacing:.01em; font-weight:600;
+  }
+  header h1 .ar{font-family:inherit}
+  header p{margin:.5rem auto 0; max-width:36rem; color:#e8dcc9}
+  .lang-toggle{
+    margin-top:1.2rem; display:inline-flex; border:1px solid rgba(247,241,231,.45);
+    border-radius:999px; overflow:hidden;
+  }
+  .lang-toggle button{
+    background:transparent; color:#f7f1e7; border:0; padding:.45rem 1.1rem;
+    font-size:.95rem; cursor:pointer;
+  }
+  .lang-toggle button[aria-pressed="true"]{background:#f7f1e7; color:#3d2a1a; font-weight:600}
+  main{
+    max-width:64rem; margin:-1.4rem auto 0; padding:0 1rem 3rem;
+    display:grid; gap:1.25rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));
+  }
+  section.card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:1.4rem 1.4rem 1.2rem;
+  }
+  section.card h2{margin:0 0 .25rem; font-size:1.25rem}
+  section.card .sub{margin:0 0 1rem; color:var(--muted); font-size:.92rem}
+  label{display:block; font-size:.88rem; font-weight:600; margin:.8rem 0 .3rem}
+  input[type="number"],select{
+    width:100%; padding:.6rem .7rem; font-size:1rem; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:.8rem}
+  .segmented{display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:.3rem}
+  .segmented button{
+    flex:1; background:#fff; border:0; padding:.55rem .4rem; cursor:pointer;
+    font-size:.92rem; color:var(--muted);
+  }
+  .segmented button[aria-pressed="true"]{background:var(--accent); color:#fff; font-weight:600}
+  .result{
+    margin-top:1.1rem; background:#f3ead9; border:1px dashed #d9c6a5;
+    border-radius:12px; padding:.9rem 1rem;
+  }
+  .result .big{font-size:1.5rem; font-weight:700; color:var(--accent-dark)}
+  .result .detail{color:var(--muted); font-size:.92rem; margin-top:.2rem}
+  .result ul{margin:.5rem 0 0; padding-inline-start:1.2rem}
+  .result li{margin:.15rem 0}
+  .meter{height:.55rem; background:#e7dac8; border-radius:999px; margin-top:.7rem; position:relative; overflow:hidden}
+  .meter .band{position:absolute; top:0; bottom:0; background:rgba(76,122,63,.35)}
+  .meter .marker{position:absolute; top:-2px; bottom:-2px; width:4px; background:var(--accent-dark); border-radius:2px}
+  .stepper{display:flex; align-items:center; gap:.8rem; margin-top:.3rem}
+  .stepper button{
+    width:2.6rem; height:2.6rem; border-radius:50%; border:1px solid var(--line);
+    background:#fff; font-size:1.3rem; cursor:pointer; color:var(--accent-dark);
+  }
+  .stepper output{font-size:1.6rem; font-weight:700; min-width:2.5rem; text-align:center}
+  table{width:100%; border-collapse:collapse; margin-top:.4rem}
+  td{padding:.3rem 0; border-bottom:1px solid var(--line)}
+  td:last-child{text-align:end; font-weight:700}
+  tr:last-child td{border-bottom:0}
+  footer{text-align:center; color:var(--muted); padding:0 1rem 2.5rem; font-size:.92rem}
+  footer a{color:var(--accent-dark); font-weight:600}
+  [dir="rtl"] .result li{text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dallah <span class="ar">· دلّة</span></h1>
+  <p data-i18n="tagline">Coffee brewing maths without the ads: filter ratios, pour schedules, espresso yield, extraction, and Saudi qahwa by guest count.</p>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button id="lang-en" aria-pressed="true">English</button>
+    <button id="lang-ar" aria-pressed="false">العربية</button>
+  </div>
+</header>
+
+<main>
+  <!-- Filter -->
+  <section class="card" aria-labelledby="filter-title">
+    <h2 id="filter-title" data-i18n="filterTitle">Filter coffee</h2>
+    <p class="sub" data-i18n="filterSub">V60, Chemex, French press and friends — scale by coffee or by water.</p>
+
+    <label for="method" data-i18n="method">Method</label>
+    <select id="method"></select>
+
+    <label data-i18n="scaleBy">Scale by</label>
+    <div class="segmented" role="group">
+      <button id="by-coffee" aria-pressed="true" data-i18n="coffeeDose">Coffee dose</button>
+      <button id="by-water" aria-pressed="false" data-i18n="waterWeight">Water weight</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="filter-amount" id="filter-amount-label" data-i18n="coffeeG">Coffee (g)</label>
+        <input type="number" id="filter-amount" value="20" min="1" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="ratio" data-i18n="ratio">Ratio 1 :</label>
+        <input type="number" id="ratio" value="15" min="5" max="25" step="0.5" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="result" aria-live="polite">
+      <div class="big" id="filter-result"></div>
+      <div class="detail" id="filter-detail"></div>
+      <ul id="pour-list"></ul>
+    </div>
+  </section>
+
+  <!-- Qahwa -->
+  <section class="card" aria-labelledby="qahwa-title">
+    <h2 id="qahwa-title" data-i18n="qahwaTitle">Saudi qahwa</h2>
+    <p class="sub" data-i18n="qahwaSub">Light-roast coffee with cardamom and saffron, scaled to your guests.</p>
+
+    <label data-i18n="guests">Guests</label>
+    <div class="stepper">
+      <button id="guests-minus" aria-label="−">−</button>
+      <output id="guests">6</output>
+      <button id="guests-plus" aria-label="+">+</button>
+    </div>
+
+    <div class="result" aria-live="polite">
+      <table>
+        <tr><td data-i18n="water">Water</td><td id="q-water"></td></tr>
+        <tr><td data-i18n="qCoffee">Coffee, light roast, ground</td><td id="q-coffee"></td></tr>
+        <tr><td data-i18n="cardamom">Cardamom, ground</td><td id="q-cardamom"></td></tr>
+        <tr><td data-i18n="saffron">Saffron</td><td id="q-saffron"></td></tr>
+      </table>
+      <div class="detail" data-i18n="qahwaNote">A starting point — every household has its own hand. Adjust to taste.</div>
+    </div>
+  </section>
+
+  <!-- Espresso -->
+  <section class="card" aria-labelledby="espresso-title">
+    <h2 id="espresso-title" data-i18n="espressoTitle">Espresso</h2>
+    <p class="sub" data-i18n="espressoSub">Dose in, yield out.</p>
+    <div class="row">
+      <div>
+        <label for="dose" data-i18n="doseG">Dose (g)</label>
+        <input type="number" id="dose" value="18" min="1" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="espresso-ratio" data-i18n="ratio">Ratio 1 :</label>
+        <input type="number" id="espresso-ratio" value="2" min="1" max="4" step="0.1" inputmode="decimal">
+      </div>
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="big" id="espresso-result"></div>
+      <div class="detail" data-i18n="espressoNote">Aim for roughly 25–30 seconds, then adjust grind by taste.</div>
+    </div>
+  </section>
+
+  <!-- Extraction -->
+  <section class="card" aria-labelledby="ey-title">
+    <h2 id="ey-title" data-i18n="eyTitle">Extraction yield</h2>
+    <p class="sub" data-i18n="eySub">From a refractometer TDS reading.</p>
+    <div class="row">
+      <div>
+        <label for="tds" data-i18n="tds">TDS (%)</label>
+        <input type="number" id="tds" value="1.35" min="0.1" step="0.01" inputmode="decimal">
+      </div>
+      <div>
+        <label for="beverage" data-i18n="beverageG">Beverage (g)</label>
+        <input type="number" id="beverage" value="300" min="1" step="any" inputmode="decimal">
+      </div>
+    </div>
+    <label for="ey-dose" data-i18n="doseG">Dose (g)</label>
+    <input type="number" id="ey-dose" value="20" min="1" step="any" inputmode="decimal">
+    <div class="result" aria-live="polite">
+      <div class="big" id="ey-result"></div>
+      <div class="meter" aria-hidden="true">
+        <div class="band" id="ey-band"></div>
+        <div class="marker" id="ey-marker"></div>
+      </div>
+      <div class="detail" id="ey-detail"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="footerNote">Ratios and temperatures are starting points, not rules. Taste decides.</p>
+  <p><span data-i18n="openSource">Dallah is open source (MIT) — library, CLI and this page:</span>
+     <a href="https://github.com/ahmadbodz-afk/dallah">github.com/ahmadbodz-afk/dallah</a></p>
+</footer>
+
+<script>
+"use strict";
+
+/* Same formulas and presets as the dallah Python library. */
+const METHODS = {
+  "v60":          {ratio:15, temp:[92,96], grind:{en:"medium-fine",   ar:"متوسطة النعومة"}},
+  "chemex":       {ratio:15, temp:[92,96], grind:{en:"medium-coarse", ar:"متوسطة الخشونة"}},
+  "french-press": {ratio:12, temp:[92,96], grind:{en:"coarse",        ar:"خشنة"}},
+  "aeropress":    {ratio:13, temp:[80,90], grind:{en:"medium-fine",   ar:"متوسطة النعومة"}},
+  "cold-brew":    {ratio:8,  temp:[4,22],  grind:{en:"coarse",        ar:"خشنة"}},
+  "moka-pot":     {ratio:10, temp:[90,100],grind:{en:"fine",          ar:"ناعمة"}}
+};
+const METHOD_NAMES = {
+  "v60":{en:"V60",ar:"V60"}, "chemex":{en:"Chemex",ar:"كيمكس"},
+  "french-press":{en:"French press",ar:"فرنش برس"}, "aeropress":{en:"AeroPress",ar:"إيروبرس"},
+  "cold-brew":{en:"Cold brew",ar:"كولد برو"}, "moka-pot":{en:"Moka pot",ar:"موكا بوت"}
+};
+
+const I18N = {
+  en:{
+    tagline:"Coffee brewing maths without the ads: filter ratios, pour schedules, espresso yield, extraction, and Saudi qahwa by guest count.",
+    filterTitle:"Filter coffee", filterSub:"V60, Chemex, French press and friends — scale by coffee or by water.",
+    method:"Method", scaleBy:"Scale by", coffeeDose:"Coffee dose", waterWeight:"Water weight",
+    coffeeG:"Coffee (g)", waterG:"Water (g)", ratio:"Ratio 1 :",
+    qahwaTitle:"Saudi qahwa", qahwaSub:"Light-roast coffee with cardamom and saffron, scaled to your guests.",
+    guests:"Guests", water:"Water", qCoffee:"Coffee, light roast, ground",
+    cardamom:"Cardamom, ground", saffron:"Saffron",
+    qahwaNote:"A starting point — every household has its own hand. Adjust to taste.",
+    espressoTitle:"Espresso", espressoSub:"Dose in, yield out.", doseG:"Dose (g)",
+    espressoNote:"Aim for roughly 25–30 seconds, then adjust grind by taste.",
+    eyTitle:"Extraction yield", eySub:"From a refractometer TDS reading.",
+    tds:"TDS (%)", beverageG:"Beverage (g)",
+    footerNote:"Ratios and temperatures are starting points, not rules. Taste decides.",
+    openSource:"Dallah is open source (MIT) — library, CLI and this page:",
+    grams:"g", ml:"ml", strands:"strands",
+    bloom:"Bloom", pour:"Pour", scaleReads:"scale reads",
+    waterTemp:"Water", grind:"grind",
+    eyInBand:"Inside the usual 18–22% band.", eyLow:"Below 18% — often sour; grind finer or pour hotter.",
+    eyHigh:"Above 22% — often bitter; grind coarser or pour cooler."
+  },
+  ar:{
+    tagline:"حسابات تحضير القهوة بدون إعلانات: نسب التقطير، جدول الصبّات، ناتج الإسبريسو، نسبة الاستخلاص، والقهوة السعودية حسب عدد الضيوف.",
+    filterTitle:"قهوة مقطرة", filterSub:"V60 وكيمكس وفرنش برس وغيرها — كبّر المقادير بالقهوة أو بالماء.",
+    method:"الأداة", scaleBy:"الحساب حسب", coffeeDose:"كمية القهوة", waterWeight:"كمية الماء",
+    coffeeG:"القهوة (غ)", waterG:"الماء (غ)", ratio:"النسبة 1 :",
+    qahwaTitle:"القهوة السعودية", qahwaSub:"قهوة فاتحة التحميص بالهيل والزعفران، بمقادير حسب ضيوفك.",
+    guests:"عدد الضيوف", water:"الماء", qCoffee:"قهوة فاتحة مطحونة",
+    cardamom:"هيل مطحون", saffron:"زعفران",
+    qahwaNote:"نقطة بداية فقط — كل بيت وله لمسته. عدّل حسب ذوقك.",
+    espressoTitle:"إسبريسو", espressoSub:"الجرعة الداخلة والناتج الخارج.", doseG:"الجرعة (غ)",
+    espressoNote:"استهدف 25–30 ثانية تقريبًا، ثم عدّل الطحنة حسب الطعم.",
+    eyTitle:"نسبة الاستخلاص", eySub:"من قراءة TDS بالرفراكتوميتر.",
+    tds:"TDS (%)", beverageG:"المشروب الناتج (غ)",
+    footerNote:"النسب ودرجات الحرارة نقاط بداية، مو قواعد. الطعم هو الحكم.",
+    openSource:"دلّة مشروع مفتوح المصدر (MIT) — المكتبة والأداة وهذه الصفحة:",
+    grams:"غ", ml:"مل", strands:"شعرة",
+    bloom:"ترطيب", pour:"صبّة", scaleReads:"الميزان يقرأ",
+    waterTemp:"حرارة الماء", grind:"الطحنة",
+    eyInBand:"داخل النطاق المعتاد 18–22٪.", eyLow:"أقل من 18٪ — غالبًا حموضة زائدة؛ اطحن أنعم أو ارفع الحرارة.",
+    eyHigh:"أعلى من 22٪ — غالبًا مرارة؛ اطحن أخشن أو خفّض الحرارة."
+  }
+};
+
+let lang = "en";
+try { lang = localStorage.getItem("dallah-lang") || "en"; } catch (e) { /* storage unavailable */ }
+function saveLang(){ try { saveLang(); } catch (e) {} }
+let scaleBy = "coffee";
+const $ = id => document.getElementById(id);
+const t = key => I18N[lang][key];
+const fmt = n => (Math.round(n * 10) / 10).toLocaleString("en-US");
+
+function buildMethodOptions(){
+  const select = $("method");
+  const current = select.value || "v60";
+  select.innerHTML = "";
+  for (const key of Object.keys(METHODS)){
+    const option = document.createElement("option");
+    option.value = key;
+    option.textContent = METHOD_NAMES[key][lang];
+    select.appendChild(option);
+  }
+  select.value = current;
+}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("lang-en").setAttribute("aria-pressed", lang === "en");
+  $("lang-ar").setAttribute("aria-pressed", lang === "ar");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $("filter-amount-label").textContent = scaleBy === "coffee" ? t("coffeeG") : t("waterG");
+  buildMethodOptions();
+  updateAll();
+}
+
+function updateFilter(){
+  const method = METHODS[$("method").value];
+  const amount = parseFloat($("filter-amount").value);
+  const ratio = parseFloat($("ratio").value);
+  if (!(amount > 0) || !(ratio > 0)) { $("filter-result").textContent = "—"; $("pour-list").innerHTML=""; return; }
+  const coffee = scaleBy === "coffee" ? amount : amount / ratio;
+  const water  = scaleBy === "coffee" ? amount * ratio : amount;
+  $("filter-result").textContent =
+    `${fmt(coffee)} ${t("grams")} ☕ · ${fmt(water)} ${t("grams")} 💧`;
+  $("filter-detail").textContent =
+    `${t("waterTemp")} ${method.temp[0]}–${method.temp[1]}°C · ${t("grind")}: ${method.grind[lang]}`;
+
+  const bloom = coffee * 2;
+  const list = $("pour-list");
+  list.innerHTML = "";
+  if (bloom < water){
+    const pours = 3, each = (water - bloom) / pours;
+    const stages = [[t("bloom"), bloom]];
+    let running = bloom;
+    for (let i = 1; i <= pours; i++){ running += each; stages.push([`${t("pour")} ${i}`, Math.min(running, water)]); }
+    for (const [name, target] of stages){
+      const li = document.createElement("li");
+      li.textContent = `${name}: ${t("scaleReads")} ${fmt(target)} ${t("grams")}`;
+      list.appendChild(li);
+    }
+  }
+}
+
+function updateQahwa(){
+  const guests = parseInt($("guests").textContent, 10);
+  const waterMl = guests * 150, litres = waterMl / 1000;
+  $("q-water").textContent    = `${fmt(waterMl)} ${t("ml")}`;
+  $("q-coffee").textContent   = `${fmt(30 * litres)} ${t("grams")}`;
+  $("q-cardamom").textContent = `${fmt(15 * litres)} ${t("grams")}`;
+  $("q-saffron").textContent  = `≈ ${Math.max(3, Math.round(10 * litres))} ${t("strands")}`;
+}
+
+function updateEspresso(){
+  const dose = parseFloat($("dose").value), ratio = parseFloat($("espresso-ratio").value);
+  $("espresso-result").textContent = (dose > 0 && ratio > 0)
+    ? `${fmt(dose)} ${t("grams")} → ${fmt(dose * ratio)} ${t("grams")}` : "—";
+}
+
+function updateEy(){
+  const tds = parseFloat($("tds").value),
+        beverage = parseFloat($("beverage").value),
+        dose = parseFloat($("ey-dose").value);
+  if (!(tds > 0 && beverage > 0 && dose > 0)){ $("ey-result").textContent = "—"; return; }
+  const ey = tds * beverage / dose;
+  $("ey-result").textContent = `${ey.toFixed(2)}%`;
+  /* Meter spans 14–26%; the 18–22% band is highlighted. */
+  const pct = v => Math.min(100, Math.max(0, (v - 14) / 12 * 100));
+  const rtl = lang === "ar";
+  const band = $("ey-band"), marker = $("ey-marker");
+  band.style.insetInlineStart = pct(18) + "%";
+  band.style.width = (pct(22) - pct(18)) + "%";
+  marker.style.insetInlineStart = `calc(${pct(ey)}% - 2px)`;
+  $("ey-detail").textContent = ey < 18 ? t("eyLow") : ey > 22 ? t("eyHigh") : t("eyInBand");
+}
+
+function updateAll(){ updateFilter(); updateQahwa(); updateEspresso(); updateEy(); }
+
+$("lang-en").addEventListener("click", () => { lang = "en"; saveLang(); applyLang(); });
+$("lang-ar").addEventListener("click", () => { lang = "ar"; saveLang(); applyLang(); });
+
+$("method").addEventListener("change", () => { $("ratio").value = METHODS[$("method").value].ratio; updateFilter(); });
+$("by-coffee").addEventListener("click", () => setScaleBy("coffee"));
+$("by-water").addEventListener("click", () => setScaleBy("water"));
+function setScaleBy(which){
+  scaleBy = which;
+  $("by-coffee").setAttribute("aria-pressed", which === "coffee");
+  $("by-water").setAttribute("aria-pressed", which === "water");
+  $("filter-amount-label").textContent = which === "coffee" ? t("coffeeG") : t("waterG");
+  $("filter-amount").value = which === "coffee" ? 20 : 300;
+  updateFilter();
+}
+
+$("guests-minus").addEventListener("click", () => {
+  $("guests").textContent = Math.max(1, parseInt($("guests").textContent, 10) - 1); updateQahwa();
+});
+$("guests-plus").addEventListener("click", () => {
+  $("guests").textContent = Math.min(100, parseInt($("guests").textContent, 10) + 1); updateQahwa();
+});
+
+for (const id of ["filter-amount","ratio"]) $(id).addEventListener("input", updateFilter);
+for (const id of ["dose","espresso-ratio"]) $(id).addEventListener("input", updateEspresso);
+for (const id of ["tds","beverage","ey-dose"]) $(id).addEventListener("input", updateEy);
+
+applyLang();
+</script>
+</body>
+</html>
