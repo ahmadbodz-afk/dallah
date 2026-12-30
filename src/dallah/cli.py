@@ -17,6 +17,7 @@ from .core import (
     scale_recipe,
     turkish_coffee,
 )
+from .log import BrewLogEntry, add_entry, export_csv, list_entries, stats
 
 
 def _emit(payload: dict, as_json: bool, lines: list[str]) -> None:
@@ -71,7 +72,44 @@ def build_parser() -> argparse.ArgumentParser:
                          choices=["none", "light", "medium", "sweet"])
     turkish.add_argument("--json", action="store_true")
 
+    log = sub.add_parser("log", help="Record and review brews")
+    log_sub = log.add_subparsers(dest="log_command", required=True)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--file", help="Log file (default ~/.dallah/brews.jsonl)")
+    common.add_argument("--json", action="store_true")
+
+    log_add = log_sub.add_parser("add", parents=[common], help="Log a brew")
+    log_add.add_argument("--method", required=True, help="e.g. v60, espresso, qahwa")
+    log_add.add_argument("--dose", type=float, help="Coffee dose in grams")
+    log_add.add_argument("--water", type=float, help="Water in millilitres")
+    log_add.add_argument("--rating", type=float, help="Rating from 1 to 5")
+    log_add.add_argument("--notes", default="")
+
+    log_list = log_sub.add_parser("list", parents=[common], help="Show logged brews")
+    log_list.add_argument("--limit", type=int, help="Only the most recent N brews")
+    log_list.add_argument("--method", help="Only brews with this method")
+
+    log_sub.add_parser("stats", parents=[common], help="Summarise the log")
+
+    log_export = log_sub.add_parser("export", parents=[common], help="Export the log as CSV")
+    log_export.add_argument("--csv", required=True, help="Where to write the CSV file")
+
     return parser
+
+
+def _entry_line(entry: BrewLogEntry) -> str:
+    parts = [entry.timestamp, entry.method]
+    if entry.dose_g is not None and entry.water_ml is not None:
+        parts.append(f"{entry.dose_g:g} g / {entry.water_ml:g} ml (1:{entry.ratio:g})")
+    elif entry.dose_g is not None:
+        parts.append(f"{entry.dose_g:g} g")
+    elif entry.water_ml is not None:
+        parts.append(f"{entry.water_ml:g} ml")
+    if entry.rating is not None:
+        parts.append(f"rating {entry.rating:g}/5")
+    if entry.notes:
+        parts.append(entry.notes)
+    return "  ".join(parts)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -123,6 +161,31 @@ def main(argv: list[str] | None = None) -> int:
                 f"  coffee {plan.coffee_g:g} g (extra fine)",
                 f"  sugar  {plan.sugar_g:g} g",
             ])
+        elif args.command == "log":
+            if args.log_command == "add":
+                entry = add_entry(args.method, dose_g=args.dose, water_ml=args.water,
+                                  rating=args.rating, notes=args.notes, path=args.file)
+                _emit(entry.to_dict(), args.json, [f"Logged: {_entry_line(entry)}"])
+            elif args.log_command == "list":
+                entries = list_entries(args.limit, method=args.method, path=args.file)
+                lines = [_entry_line(entry) for entry in entries] or ["No brews logged yet."]
+                _emit({"entries": [entry.to_dict() for entry in entries]}, args.json, lines)
+            elif args.log_command == "stats":
+                summary = stats(path=args.file)
+                lines = [f"Brews logged: {summary['count']}"]
+                if summary["average_rating"] is not None:
+                    lines.append(f"Average rating: {summary['average_rating']:g}/5")
+                if summary["by_method"]:
+                    counts = ", ".join(f"{name} x{count}"
+                                       for name, count in summary["by_method"].items())
+                    lines.append(f"By method: {counts}")
+                if summary["best"] is not None:
+                    lines.append(f"Best: {_entry_line(BrewLogEntry(**summary['best']))}")
+                _emit(summary, args.json, lines)
+            elif args.log_command == "export":
+                rows = export_csv(args.csv, path=args.file)
+                _emit({"exported": rows, "csv": args.csv}, args.json,
+                      [f"Exported {rows} brew(s) to {args.csv}"])
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

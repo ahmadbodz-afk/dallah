@@ -15,18 +15,32 @@ from .core import (
     tds_from_extraction,
     turkish_coffee,
 )
+from .log import (
+    DEFAULT_LOG_PATH,
+    BrewLogEntry,
+    add_entry,
+    export_csv,
+    list_entries,
+)
+from .log import stats as brew_log_stats
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
+    "DEFAULT_LOG_PATH",
     "METHODS",
+    "BrewLogEntry",
     "BrewPlan",
     "MatchaPlan",
     "QahwaPlan",
     "TurkishPlan",
     "__version__",
+    "add_entry",
+    "brew_log_stats",
     "espresso_yield",
+    "export_csv",
     "extraction_yield",
+    "list_entries",
     "matcha_plan",
     "pour_schedule",
     "qahwa_for_guests",

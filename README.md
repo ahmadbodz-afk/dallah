@@ -2,8 +2,9 @@
 
 Small, dependency-free coffee brewing calculations for Python and the
 command line: filter ratios, pour schedules, espresso yield, extraction
-yield from a refractometer reading, and scaling Saudi qahwa (Arabic
-coffee with cardamom) by guest count.
+yield from a refractometer reading, scaling Saudi qahwa (Arabic
+coffee with cardamom) by guest count, and a brew log for dialling in
+a bag of beans.
 
 [العربية](README.ar.md) · [Web calculator](https://ahmadbodz-afk.github.io/dallah/)
 
@@ -47,10 +48,27 @@ dallah turkish --cups 4 --sweetness medium
 
 Every command accepts `--json` for scripting.
 
+## Brew log
+
+Record each brew and see what actually tasted good. Entries are stored
+as JSON Lines in `~/.dallah/brews.jsonl` (override with `--file`), so
+the log stays a plain-text file you own.
+
+```bash
+dallah log add --method v60 --dose 20 --water 320 --rating 5 --notes "sweet, floral"
+dallah log add --method espresso --dose 18 --water 36 --rating 4
+dallah log list --limit 5
+dallah log list --method v60
+dallah log stats
+dallah log export --csv brews.csv
+```
+
+The ratio is computed from dose and water; rating is 1-5 and optional.
+
 ## Python
 
 ```python
-from dallah import scale_recipe, pour_schedule, qahwa_for_guests
+from dallah import add_entry, brew_log_stats, scale_recipe, pour_schedule, qahwa_for_guests
 
 plan = scale_recipe("v60", coffee_g=20)
 print(plan.water_g)          # 300.0
@@ -59,6 +77,9 @@ for stage in pour_schedule(300, coffee_g=20):
     print(stage["stage"], stage["target_g"])
 
 print(qahwa_for_guests(6))   # water, coffee, cardamom, saffron for 6 guests
+
+add_entry("v60", dose_g=20, water_ml=320, rating=5, notes="sweet, floral")
+print(brew_log_stats())      # count, average rating, by method, best brew
 ```
 
 ## Methods
@@ -69,7 +90,6 @@ starting points, not rules — adjust to taste and override any ratio.
 
 ## Roadmap
 
-- Brew log export (CSV/JSON) for dialling in a bag of beans
 - Recipe files so cafes can share house recipes
 
 ## Contributing

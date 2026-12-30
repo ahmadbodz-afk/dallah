@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dallah"
-version = "0.2.0"
-description = "Dependency-free coffee brewing calculations: ratios, pour schedules, extraction yield, and Saudi qahwa scaling."
+version = "0.3.0"
+description = "Dependency-free coffee brewing calculations and brew log: ratios, pour schedules, extraction yield, and Saudi qahwa scaling."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

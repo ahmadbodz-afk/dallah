@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.3.0 — 2026-12-30
+
+- Brew log: `dallah log add/list/stats/export`, stored as JSON Lines in
+  `~/.dallah/brews.jsonl` (overridable with `--file`), with computed
+  ratio, 1-5 ratings, per-method stats, and CSV export.
+- Library API: `add_entry`, `list_entries`, `brew_log_stats`,
+  `export_csv`, and `BrewLogEntry`.
+
+## 0.2.0 — 2026-12-30
 
 - Matcha scaling (usucha, koicha, latte) in the library, CLI, and web page.
 - Turkish coffee scaling by cup count and sweetness level.
