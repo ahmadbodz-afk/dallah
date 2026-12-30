@@ -16,7 +16,11 @@ or run offline.
 
 ## Install
 
-From source (PyPI release planned):
+```bash
+pip install dallah
+```
+
+Or from source:
 
 ```bash
 git clone https://github.com/ahmadbodz-afk/dallah.git
