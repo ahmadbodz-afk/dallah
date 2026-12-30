@@ -11,9 +11,11 @@ from .core import (
     METHODS,
     espresso_yield,
     extraction_yield,
+    matcha_plan,
     pour_schedule,
     qahwa_for_guests,
     scale_recipe,
+    turkish_coffee,
 )
 
 
@@ -58,6 +60,17 @@ def build_parser() -> argparse.ArgumentParser:
     qahwa.add_argument("--guests", type=int, required=True)
     qahwa.add_argument("--json", action="store_true")
 
+    matcha = sub.add_parser("matcha", help="Scale a matcha recipe")
+    matcha.add_argument("--style", default="latte", choices=["usucha", "koicha", "latte"])
+    matcha.add_argument("--servings", type=int, default=1)
+    matcha.add_argument("--json", action="store_true")
+
+    turkish = sub.add_parser("turkish", help="Scale Turkish coffee by cup count")
+    turkish.add_argument("--cups", type=int, required=True)
+    turkish.add_argument("--sweetness", default="medium",
+                         choices=["none", "light", "medium", "sweet"])
+    turkish.add_argument("--json", action="store_true")
+
     return parser
 
 
@@ -91,6 +104,24 @@ def main(argv: list[str] | None = None) -> int:
                 f"  coffee   {plan.coffee_g:g} g (light roast, ground)",
                 f"  cardamom {plan.cardamom_g:g} g (ground)",
                 f"  saffron  about {plan.saffron_strands} strands",
+            ])
+        elif args.command == "matcha":
+            plan = matcha_plan(args.style, servings=args.servings)
+            lines = [
+                f"Matcha {plan.style} x{plan.servings}:",
+                f"  matcha {plan.matcha_g:g} g",
+                f"  water  {plan.water_ml:g} ml at {plan.water_temp_c:g} C",
+            ]
+            if plan.milk_ml:
+                lines.append(f"  milk   {plan.milk_ml:g} ml")
+            _emit(plan.to_dict(), args.json, lines)
+        elif args.command == "turkish":
+            plan = turkish_coffee(args.cups, sweetness=args.sweetness)
+            _emit(plan.to_dict(), args.json, [
+                f"Turkish coffee, {plan.cups} cup(s), {plan.sweetness}:",
+                f"  water  {plan.water_ml:g} ml",
+                f"  coffee {plan.coffee_g:g} g (extra fine)",
+                f"  sugar  {plan.sugar_g:g} g",
             ])
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)

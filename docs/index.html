@@ -197,6 +197,61 @@
       <div class="detail" id="ey-detail"></div>
     </div>
   </section>
+
+  <!-- Matcha -->
+  <section class="card" aria-labelledby="matcha-title">
+    <h2 id="matcha-title" data-i18n="matchaTitle">Matcha</h2>
+    <p class="sub" data-i18n="matchaSub">Usucha, koicha, or a latte — whisked at 80°C.</p>
+    <div class="row">
+      <div>
+        <label for="matcha-style" data-i18n="style">Style</label>
+        <select id="matcha-style">
+          <option value="latte" data-i18n="latte">Latte</option>
+          <option value="usucha" data-i18n="usucha">Usucha (thin)</option>
+          <option value="koicha" data-i18n="koicha">Koicha (thick)</option>
+        </select>
+      </div>
+      <div>
+        <label for="matcha-servings" data-i18n="servings">Servings</label>
+        <input type="number" id="matcha-servings" value="1" min="1" max="20" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <div class="result" aria-live="polite">
+      <table>
+        <tr><td data-i18n="matchaPowder">Matcha</td><td id="m-matcha"></td></tr>
+        <tr><td data-i18n="water">Water</td><td id="m-water"></td></tr>
+        <tr id="m-milk-row"><td data-i18n="milk">Milk</td><td id="m-milk"></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- Turkish -->
+  <section class="card" aria-labelledby="turkish-title">
+    <h2 id="turkish-title" data-i18n="turkishTitle">Turkish coffee</h2>
+    <p class="sub" data-i18n="turkishSub">Extra-fine coffee in a cezve, by the fincan.</p>
+    <div class="row">
+      <div>
+        <label for="turkish-cups" data-i18n="cups">Cups</label>
+        <input type="number" id="turkish-cups" value="2" min="1" max="20" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="turkish-sweetness" data-i18n="sweetness">Sweetness</label>
+        <select id="turkish-sweetness">
+          <option value="none" data-i18n="sade">Sade (none)</option>
+          <option value="light" data-i18n="azSekerli">Az şekerli (light)</option>
+          <option value="medium" selected data-i18n="orta">Orta (medium)</option>
+          <option value="sweet" data-i18n="sekerli">Şekerli (sweet)</option>
+        </select>
+      </div>
+    </div>
+    <div class="result" aria-live="polite">
+      <table>
+        <tr><td data-i18n="water">Water</td><td id="tk-water"></td></tr>
+        <tr><td data-i18n="turkishCoffee">Coffee, extra fine</td><td id="tk-coffee"></td></tr>
+        <tr><td data-i18n="sugar">Sugar</td><td id="tk-sugar"></td></tr>
+      </table>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -242,6 +297,12 @@ const I18N = {
     grams:"g", ml:"ml", strands:"strands",
     bloom:"Bloom", pour:"Pour", scaleReads:"scale reads",
     waterTemp:"Water", grind:"grind",
+    matchaTitle:"Matcha", matchaSub:"Usucha, koicha, or a latte — whisked at 80°C.",
+    style:"Style", servings:"Servings", latte:"Latte", usucha:"Usucha (thin)", koicha:"Koicha (thick)",
+    matchaPowder:"Matcha", milk:"Milk",
+    turkishTitle:"Turkish coffee", turkishSub:"Extra-fine coffee in a cezve, by the fincan.",
+    cups:"Cups", sweetness:"Sweetness", sade:"Sade (none)", azSekerli:"Az şekerli (light)",
+    orta:"Orta (medium)", sekerli:"Şekerli (sweet)", turkishCoffee:"Coffee, extra fine", sugar:"Sugar",
     eyInBand:"Inside the usual 18–22% band.", eyLow:"Below 18% — often sour; grind finer or pour hotter.",
     eyHigh:"Above 22% — often bitter; grind coarser or pour cooler."
   },
@@ -263,6 +324,12 @@ const I18N = {
     grams:"غ", ml:"مل", strands:"شعرة",
     bloom:"ترطيب", pour:"صبّة", scaleReads:"الميزان يقرأ",
     waterTemp:"حرارة الماء", grind:"الطحنة",
+    matchaTitle:"ماتشا", matchaSub:"أوسوتشا أو كويتشا أو لاتيه — خفق على 80°م.",
+    style:"الأسلوب", servings:"عدد الأكواب", latte:"لاتيه", usucha:"أوسوتشا (خفيفة)", koicha:"كويتشا (ثقيلة)",
+    matchaPowder:"ماتشا", milk:"حليب",
+    turkishTitle:"قهوة تركية", turkishSub:"قهوة ناعمة جدًا في الكنكة، بالفنجان.",
+    cups:"عدد الفناجين", sweetness:"الحلاوة", sade:"سادة (بدون سكر)", azSekerli:"قليلة السكر",
+    orta:"وسط", sekerli:"حلوة", turkishCoffee:"قهوة ناعمة جدًا", sugar:"سكر",
     eyInBand:"داخل النطاق المعتاد 18–22٪.", eyLow:"أقل من 18٪ — غالبًا حموضة زائدة؛ اطحن أنعم أو ارفع الحرارة.",
     eyHigh:"أعلى من 22٪ — غالبًا مرارة؛ اطحن أخشن أو خفّض الحرارة."
   }
@@ -360,7 +427,25 @@ function updateEy(){
   $("ey-detail").textContent = ey < 18 ? t("eyLow") : ey > 22 ? t("eyHigh") : t("eyInBand");
 }
 
-function updateAll(){ updateFilter(); updateQahwa(); updateEspresso(); updateEy(); }
+function updateMatcha(){
+  const presets = {usucha:[2,70,0], koicha:[4,40,0], latte:[4,40,160]};
+  const [matcha, water, milk] = presets[$("matcha-style").value];
+  const servings = Math.max(1, parseInt($("matcha-servings").value, 10) || 1);
+  $("m-matcha").textContent = `${fmt(matcha * servings)} ${t("grams")}`;
+  $("m-water").textContent = `${fmt(water * servings)} ${t("ml")} · 80°C`;
+  $("m-milk-row").style.display = milk ? "" : "none";
+  $("m-milk").textContent = `${fmt(milk * servings)} ${t("ml")}`;
+}
+
+function updateTurkish(){
+  const sugarPerCup = {none:0, light:2, medium:4, sweet:7};
+  const cups = Math.max(1, parseInt($("turkish-cups").value, 10) || 1);
+  $("tk-water").textContent = `${fmt(60 * cups)} ${t("ml")}`;
+  $("tk-coffee").textContent = `${fmt(7 * cups)} ${t("grams")}`;
+  $("tk-sugar").textContent = `${fmt(sugarPerCup[$("turkish-sweetness").value] * cups)} ${t("grams")}`;
+}
+
+function updateAll(){ updateFilter(); updateQahwa(); updateEspresso(); updateEy(); updateMatcha(); updateTurkish(); }
 
 $("lang-en").addEventListener("click", () => { lang = "en"; saveLang(); applyLang(); });
 $("lang-ar").addEventListener("click", () => { lang = "ar"; saveLang(); applyLang(); });
@@ -387,6 +472,8 @@ $("guests-plus").addEventListener("click", () => {
 for (const id of ["filter-amount","ratio"]) $(id).addEventListener("input", updateFilter);
 for (const id of ["dose","espresso-ratio"]) $(id).addEventListener("input", updateEspresso);
 for (const id of ["tds","beverage","ey-dose"]) $(id).addEventListener("input", updateEy);
+for (const id of ["matcha-style","matcha-servings"]) $(id).addEventListener("input", updateMatcha);
+for (const id of ["turkish-cups","turkish-sweetness"]) $(id).addEventListener("input", updateTurkish);
 
 applyLang();
 </script>

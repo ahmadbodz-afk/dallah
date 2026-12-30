@@ -37,6 +37,8 @@ dallah espresso --dose 18 --ratio 2
 dallah yield --tds 1.35 --beverage 300 --dose 20
 dallah pours --coffee 20 --water 300 --count 3
 dallah qahwa --guests 6
+dallah matcha --style latte --servings 2
+dallah turkish --cups 4 --sweetness medium
 ```
 
 Every command accepts `--json` for scripting.
@@ -63,7 +65,6 @@ starting points, not rules — adjust to taste and override any ratio.
 
 ## Roadmap
 
-- Matcha and Turkish coffee scaling
 - Brew log export (CSV/JSON) for dialling in a bag of beans
 - Recipe files so cafes can share house recipes
 

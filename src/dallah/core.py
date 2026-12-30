@@ -184,3 +184,80 @@ def qahwa_for_guests(guests: int, *, ml_per_guest: float = 150.0) -> QahwaPlan:
         cardamom_g=round(15.0 * litres, 1),
         saffron_strands=max(3, round(10 * litres)),
     )
+
+
+@dataclass(frozen=True)
+class MatchaPlan:
+    style: str
+    servings: int
+    matcha_g: float
+    water_ml: float
+    milk_ml: float
+    water_temp_c: float
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def matcha_plan(style: str = "latte", *, servings: int = 1) -> MatchaPlan:
+    """Scale a starting-point matcha recipe.
+
+    ``usucha`` (thin tea): 2 g matcha whisked in 70 ml water at about
+    80 C. ``latte``: 4 g matcha whisked in 40 ml water, poured over
+    160 ml milk. ``koicha`` (thick tea): 4 g in 40 ml, no milk.
+    """
+    if servings < 1:
+        raise ValueError("servings must be at least 1")
+    key = style.strip().lower()
+    presets = {
+        "usucha": (2.0, 70.0, 0.0, 80.0),
+        "koicha": (4.0, 40.0, 0.0, 80.0),
+        "latte": (4.0, 40.0, 160.0, 80.0),
+    }
+    if key not in presets:
+        known = ", ".join(sorted(presets))
+        raise ValueError(f"unknown matcha style {style!r}; choose one of: {known}")
+    matcha, water, milk, temp = presets[key]
+    return MatchaPlan(
+        style=key,
+        servings=servings,
+        matcha_g=round(matcha * servings, 1),
+        water_ml=round(water * servings, 1),
+        milk_ml=round(milk * servings, 1),
+        water_temp_c=temp,
+    )
+
+
+@dataclass(frozen=True)
+class TurkishPlan:
+    cups: int
+    water_ml: float
+    coffee_g: float
+    sugar_g: float
+    sweetness: str
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def turkish_coffee(cups: int, *, sweetness: str = "medium") -> TurkishPlan:
+    """Scale Turkish coffee by fincan count.
+
+    Baseline per 60 ml cup: 7 g extra-fine coffee. Sugar per cup:
+    ``none`` 0 g (sade), ``light`` 2 g (az sekerli), ``medium`` 4 g
+    (orta), ``sweet`` 7 g (sekerli).
+    """
+    if cups < 1:
+        raise ValueError("cups must be at least 1")
+    key = sweetness.strip().lower()
+    sugar_per_cup = {"none": 0.0, "light": 2.0, "medium": 4.0, "sweet": 7.0}
+    if key not in sugar_per_cup:
+        known = ", ".join(sorted(sugar_per_cup))
+        raise ValueError(f"unknown sweetness {sweetness!r}; choose one of: {known}")
+    return TurkishPlan(
+        cups=cups,
+        water_ml=round(60.0 * cups, 1),
+        coffee_g=round(7.0 * cups, 1),
+        sugar_g=round(sugar_per_cup[key] * cups, 1),
+        sweetness=key,
+    )

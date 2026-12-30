@@ -24,6 +24,14 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("900 ml", output)
 
+    def test_matcha_and_turkish(self):
+        code, output = run(["matcha", "--style", "latte", "--servings", "2", "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output)["milk_ml"], 320.0)
+        code, output = run(["turkish", "--cups", "4"])
+        self.assertEqual(code, 0)
+        self.assertIn("240 ml", output)
+
     def test_invalid_input_returns_2(self):
         code, _ = run(["espresso", "--dose", "0"])
         self.assertEqual(code, 2)

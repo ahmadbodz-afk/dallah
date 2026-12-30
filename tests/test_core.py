@@ -3,10 +3,12 @@ import unittest
 from dallah import (
     espresso_yield,
     extraction_yield,
+    matcha_plan,
     pour_schedule,
     qahwa_for_guests,
     scale_recipe,
     tds_from_extraction,
+    turkish_coffee,
 )
 
 
@@ -81,6 +83,36 @@ class QahwaTests(unittest.TestCase):
     def test_rejects_zero_guests(self):
         with self.assertRaises(ValueError):
             qahwa_for_guests(0)
+
+
+class MatchaTests(unittest.TestCase):
+    def test_latte_scales(self):
+        plan = matcha_plan("latte", servings=2)
+        self.assertEqual(plan.matcha_g, 8.0)
+        self.assertEqual(plan.water_ml, 80.0)
+        self.assertEqual(plan.milk_ml, 320.0)
+
+    def test_usucha_has_no_milk(self):
+        self.assertEqual(matcha_plan("usucha").milk_ml, 0.0)
+
+    def test_unknown_style(self):
+        with self.assertRaises(ValueError):
+            matcha_plan("frappuccino")
+
+
+class TurkishTests(unittest.TestCase):
+    def test_scales_with_cups(self):
+        plan = turkish_coffee(4, sweetness="medium")
+        self.assertEqual(plan.water_ml, 240.0)
+        self.assertEqual(plan.coffee_g, 28.0)
+        self.assertEqual(plan.sugar_g, 16.0)
+
+    def test_sade_has_no_sugar(self):
+        self.assertEqual(turkish_coffee(2, sweetness="none").sugar_g, 0.0)
+
+    def test_unknown_sweetness(self):
+        with self.assertRaises(ValueError):
+            turkish_coffee(1, sweetness="extra")
 
 
 if __name__ == "__main__":

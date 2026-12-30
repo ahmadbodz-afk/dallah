@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 — unreleased
+
+- Matcha scaling (usucha, koicha, latte) in the library, CLI, and web page.
+- Turkish coffee scaling by cup count and sweetness level.
+
 ## 0.1.0 — unreleased
 
 - Filter recipe scaling for V60, Chemex, French press, AeroPress,
